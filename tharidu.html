@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="si" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaVault LK - Video & Photo Telegram Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Sinhala -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Sinhala', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            telegram: '#0088cc',
+                            telegramHover: '#0077b5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Sinhala', sans-serif;
+            background-color: #0b0f19;
+            color: #f1f5f9;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(0, 136, 204, 0.4); }
+            50% { box-shadow: 0 0 28px rgba(0, 136, 204, 0.8); }
+        }
+        .telegram-glow {
+            animation: pulse-glow 2s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500 selection:text-white">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- Brand Logo -->
+            <a href="#home" onclick="navigateTo('home')" class="flex items-center gap-2.5 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center text-white shadow-lg shadow-blue-500/20 group-hover:scale-105 transition">
+                    <i class="fa-solid fa-play text-lg ml-0.5"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-lg sm:text-xl tracking-tight text-white">Media<span class="text-cyan-400">Vault</span></span>
+                    <span class="hidden sm:inline-block ml-1.5 text-[10px] uppercase tracking-wider bg-slate-800 text-cyan-400 px-2 py-0.5 rounded-full border border-slate-700">Telegram Portal</span>
+                </div>
+            </a>
+
+            <!-- Navigation Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="navigateTo('home')" id="nav-home-btn" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-house"></i>
+                    <span class="hidden md:inline">මුල් පිටුව (Home)</span>
+                </button>
+
+                <button onclick="openBotSettingsModal()" class="px-3 py-2 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fa-brands fa-telegram text-base"></i>
+                    <span class="hidden sm:inline">Bot Settings</span>
+                </button>
+
+                <button onclick="openUploadModal()" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white shadow-lg shadow-blue-600/25 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Upload / පළ කරන්න</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- VIEW 1: HOME / MEDIA FEED & ADMIN DASHBOARD -->
+        <section id="view-home" class="space-y-6">
+            <!-- Hero / Info Banner -->
+            <div class="bg-gradient-to-r from-slate-900 via-slate-800/90 to-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="space-y-1.5 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium">
+                        <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
+                        <span>3-Step Ad Gate + Telegram Bot Delivery</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-white">
+                        වීඩියෝ සහ ඡායාරූප බෙදාහැරීමේ මධ්‍යස්ථානය
+                    </h1>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        ඕනෑම වීඩියෝවක් හෝ ඡායාරූපයක් Upload කර ලැබෙන <span class="text-cyan-400 font-medium">Unique Link</span> එක Share කරන්න. නරඹන්නන් තත්පර 10 බැගින් වූ ඇඩ් (Ads) 3 සම්පූර්ණ කළ පසු ඔබගේ Telegram Bot හරහා වීඩියෝව ලැබේ.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                    <button onclick="openUploadModal()" class="w-full sm:w-auto justify-center px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition flex items-center gap-2 shadow-lg shadow-blue-600/20">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>අලුත් Video / Photo එකක් දාන්න</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800 self-start">
+                    <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-blue-600 text-white transition">සියල්ල (All)</button>
+                    <button onclick="setFilter('video')" id="filter-video" class="filter-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition">වීඩියෝ (Videos)</button>
+                    <button onclick="setFilter('photo')" id="filter-photo" class="filter-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition">ඡායාරූප (Photos)</button>
+                </div>
+
+                <div class="relative w-full sm:w-72">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                    <input type="text" id="search-input" oninput="renderMediaGrid()" placeholder="සොයන්න (Search title)..." class="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
+                </div>
+            </div>
+
+            <!-- Media Cards Grid -->
+            <div id="media-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Cards will be dynamically injected here -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: SINGLE POST VIEW (DEDICATED LINK & 3-BUTTON AD UNLOCK PAGE) -->
+        <section id="view-post" class="hidden max-w-3xl mx-auto space-y-6">
+            <!-- Top Back & Share Bar -->
+            <div class="flex items-center justify-between gap-3">
+                <button onclick="navigateTo('home')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm font-medium text-slate-300 transition">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>සියලුම පෝස්ට් (Back to Feed)</span>
+                </button>
+
+                <button id="post-copy-link-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-sm font-medium text-cyan-400 transition">
+                    <i class="fa-solid fa-link"></i>
+                    <span>Copy Share Link</span>
+                </button>
+            </div>
+
+            <!-- Main Post Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+                <!-- Media Preview / Locked Cover -->
+                <div class="relative aspect-video bg-slate-950 overflow-hidden group">
+                    <img id="post-thumbnail" src="" alt="Media Thumbnail" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
+                    
+                    <!-- Media Type Badge -->
+                    <div id="post-type-badge" class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-600 text-white shadow-lg flex items-center gap-1.5">
+                        <i class="fa-solid fa-video"></i>
+                        <span>VIDEO</span>
+                    </div>
+
+                    <!-- Center Lock Overlay -->
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
+                        <div id="post-lock-icon" class="w-16 h-16 rounded-full bg-slate-900/90 border-2 border-cyan-400 flex items-center justify-center text-cyan-400 text-2xl shadow-xl mb-2">
+                            <i class="fa-solid fa-lock"></i>
+                        </div>
+                        <span id="post-lock-status" class="px-3 py-1 rounded-full bg-slate-950/80 border border-slate-700 text-xs font-medium text-slate-200">
+                            Telegram හරහා නැරඹීමට පහත පියවර 3 සම්පූර්ණ කරන්න
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Post Details -->
+                <div class="p-5 sm:p-7 space-y-6">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs text-slate-400">
+                            <span id="post-date"><i class="fa-regular fa-clock mr-1"></i> Just now</span>
+                            <span id="post-id-display" class="font-mono text-cyan-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">#post-1</span>
+                        </div>
+                        <h2 id="post-title" class="text-xl sm:text-2xl font-bold text-white">Post Title</h2>
+                        <p id="post-description" class="text-sm text-slate-400 leading-relaxed">Post description goes here.</p>
+                    </div>
+
+                    <!-- 3-STEP AD UNLOCK SECTION -->
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <div>
+                                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-shield-halved text-amber-400"></i>
+                                    <span>වීඩියෝව/ඡායාරූපය Unlock කරන්න (3 Steps)</span>
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">සෑම බොත්තමක්ම ක්ලික් කර තත්පර 10ක වෙළඳ දැන්වීම නරඹන්න.</p>
+                            </div>
+                            <span id="steps-progress-text" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-400">0 / 3 Completed</span>
+                        </div>
+
+                        <!-- The 3 Ad Buttons -->
+                        <div class="space-y-3">
+                            <!-- Button 1 -->
+                            <button id="ad-btn-1" onclick="startAdStep(1)" class="w-full p-4 rounded-xl border transition flex items-center justify-between gap-3 text-left">
+                                <div class="flex items-center gap-3">
+                                    <div id="ad-icon-1" class="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-base shrink-0">1</div>
+                                    <div>
+                                        <div class="font-semibold text-sm sm:text-base text-white">පළමු පියවර: ඇඩ් එක නරඹන්න (Ad 1 - 10s)</div>
+                                        <div id="ad-sub-1" class="text-xs text-slate-400">තත්පර 10ක දැන්වීම නැරඹීමට ක්ලික් කරන්න</div>
+                                    </div>
+                                </div>
+                                <span id="ad-badge-1" class="px-3 py-1 rounded-lg text-xs font-bold shrink-0">Start (10s)</span>
+                            </button>
+
+                            <!-- Button 2 -->
+                            <button id="ad-btn-2" onclick="startAdStep(2)" disabled class="w-full p-4 rounded-xl border transition flex items-center justify-between gap-3 text-left">
+                                <div class="flex items-center gap-3">
+                                    <div id="ad-icon-2" class="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-base shrink-0">2</div>
+                                    <div>
+                                        <div class="font-semibold text-sm sm:text-base text-white">දෙවන පියවර: ඇඩ් එක නරඹන්න (Ad 2 - 10s)</div>
+                                        <div id="ad-sub-2" class="text-xs text-slate-400">පළමු පියවර අවසන් වූ පසු විවෘත වේ</div>
+                                    </div>
+                                </div>
+                                <span id="ad-badge-2" class="px-3 py-1 rounded-lg text-xs font-bold shrink-0"><i class="fa-solid fa-lock mr-1"></i>Locked</span>
+                            </button>
+
+                            <!-- Button 3 -->
+                            <button id="ad-btn-3" onclick="startAdStep(3)" disabled class="w-full p-4 rounded-xl border transition flex items-center justify-between gap-3 text-left">
+                                <div class="flex items-center gap-3">
+                                    <div id="ad-icon-3" class="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-base shrink-0">3</div>
+                                    <div>
+                                        <div class="font-semibold text-sm sm:text-base text-white">තෙවන පියවර: අවසන් ඇඩ් එක (Ad 3 - 10s)</div>
+                                        <div id="ad-sub-3" class="text-xs text-slate-400">දෙවන පියවර අවසන් වූ පසු විවෘත වේ</div>
+                                    </div>
+                                </div>
+                                <span id="ad-badge-3" class="px-3 py-1 rounded-lg text-xs font-bold shrink-0"><i class="fa-solid fa-lock mr-1"></i>Locked</span>
+                            </button>
+                        </div>
+
+                        <!-- FINAL TELEGRAM BOT ACTION BUTTON -->
+                        <div class="pt-3 border-t border-slate-800">
+                            <a id="final-telegram-btn" href="javascript:void(0)" target="_blank" rel="noopener noreferrer" class="w-full py-4 px-6 rounded-xl font-bold text-base flex items-center justify-center gap-3 transition pointer-events-none bg-slate-800 text-slate-500 border border-slate-700">
+                                <i class="fa-brands fa-telegram text-2xl"></i>
+                                <span id="final-telegram-text">Telegram හරහා නරඹන්න (Locked - ඉහත පියවර 3 සම්පූර්ණ කරන්න)</span>
+                            </a>
+                            <p class="text-center text-[11px] text-slate-500 mt-2">
+                                <i class="fa-solid fa-circle-info mr-1"></i>
+                                පියවර 3 අවසන් වූ පසු ඔබව සෘජුවම අපගේ Telegram Bot වෙත යොමු කෙරේ.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <p>© 2026 MediaVault LK. All rights reserved.</p>
+            <div class="flex items-center gap-4">
+                <button onclick="resetDemoData()" class="hover:text-slate-300 transition underline">Reset Sample Data</button>
+                <button onclick="openBotSettingsModal()" class="hover:text-cyan-400 transition">Telegram Bot Setup</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: 10-SECOND AD PLAYER COUNTDOWN     -->
+    <!-- ========================================== -->
+    <div id="ad-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
+            <!-- Ad Header -->
+            <div class="bg-slate-950 px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">Sponsored Ad</span>
+                    <span id="ad-modal-step-label" class="text-xs font-medium text-slate-300">Step 1 of 3</span>
+                </div>
+                <div id="ad-countdown-pill" class="px-3 py-1 rounded-full bg-blue-600/20 border border-blue-500/30 text-cyan-400 text-xs font-bold">
+                    තත්පර <span id="ad-seconds-left">10</span> ක් රැඳී සිටින්න...
+                </div>
+            </div>
+
+            <!-- Simulated Ad Creative Body -->
+            <div class="p-6 text-center space-y-4">
+                <div id="ad-creative-box" class="relative rounded-xl overflow-hidden border border-slate-700 bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 p-6 min-h-[210px] flex flex-col items-center justify-center space-y-3">
+                    <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center text-3xl text-amber-400 shadow-lg">
+                        <i id="ad-creative-icon" class="fa-solid fa-crown"></i>
+                    </div>
+                    <h4 id="ad-creative-title" class="text-lg font-extrabold text-white">VIP Cloud Storage & High-Speed VPN</h4>
+                    <p id="ad-creative-desc" class="text-xs sm:text-sm text-slate-200 max-w-sm">
+                        ඔබගේ දත්ත ආරක්ෂිතව තබා ගැනීමට සහ අධිවේගී අන්තර්ජාල පහසුකම් සඳහා අදම එක්වන්න! (Sample Ad Banner)
+                    </p>
+                    <span class="inline-block px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-bold text-xs">
+                        Learn More ↗
+                    </span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="space-y-1.5">
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="ad-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-200" style="width: 0%"></div>
+                    </div>
+                    <p id="ad-status-hint" class="text-xs text-slate-400">දැන්වීම අවසන් වන තෙක් කරුණාකර මෙම කවුළුව වසන්න එපා.</p>
+                </div>
+
+                <!-- Action Button inside Modal -->
+                <button id="ad-complete-btn" onclick="finishAdStep()" disabled class="w-full py-3 rounded-xl font-bold text-sm bg-slate-800 text-slate-500 cursor-not-allowed transition">
+                    තත්පර 10 ක් රැඳී සිටින්න (Wait 10s)...
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: UPLOAD NEW VIDEO / PHOTO          -->
+    <!-- ========================================== -->
+    <div id="upload-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl my-8">
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-cyan-400"></i>
+                    <span>නව Video / Photo එකක් පළ කරන්න</span>
+                </h3>
+                <button onclick="closeUploadModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="upload-form" onsubmit="handleUploadSubmit(event)" class="p-6 space-y-4">
+                <!-- Media Type -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">මාධ්‍ය වර්ගය (Media Type)</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="mediaType" value="video" checked class="peer sr-only">
+                            <div class="p-3 rounded-xl border border-slate-700 bg-slate-950 peer-checked:border-blue-500 peer-checked:bg-blue-500/10 text-center transition">
+                                <i class="fa-solid fa-video text-blue-400 mr-1.5"></i>
+                                <span class="text-sm font-medium text-white">වීඩියෝ (Video)</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="mediaType" value="photo" class="peer sr-only">
+                            <div class="p-3 rounded-xl border border-slate-700 bg-slate-950 peer-checked:border-cyan-500 peer-checked:bg-cyan-500/10 text-center transition">
+                                <i class="fa-solid fa-image text-cyan-400 mr-1.5"></i>
+                                <span class="text-sm font-medium text-white">ඡායාරූපය (Photo)</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Title -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">මාතෘකාව (Title) *</label>
+                    <input type="text" id="upload-title" required placeholder="උදා: අලුත්ම චිත්‍රපටය / Exclusive Video Clip" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <!-- Thumbnail Image URL or Local File -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Thumbnail පින්තූරය (Image File හෝ URL)</label>
+                    <div class="space-y-2">
+                        <input type="file" id="upload-file" accept="image/*" onchange="handleFilePreview(event)" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-cyan-400 hover:file:bg-slate-700 cursor-pointer">
+                        <input type="url" id="upload-thumb-url" placeholder="හෝ පින්තූරයේ URL එක මෙතන දාන්න (https://...)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <!-- Telegram Bot Deep Link -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+                        Telegram Bot Link / File Code *
+                    </label>
+                    <input type="text" id="upload-tg-link" required placeholder="https://t.me/YourBot?start=vid_105" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-cyan-400 font-mono placeholder-slate-600 focus:outline-none focus:border-cyan-500">
+                    <p class="text-[11px] text-slate-500 mt-1">
+                        ඇඩ් 3 නැරඹීමෙන් පසු පරිශීලකයා යොමු විය යුතු Telegram Bot ලින්ක් එක මෙහි ඇතුළත් කරන්න.
+                    </p>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">විස්තරය (Description)</label>
+                    <textarea id="upload-desc" rows="2" placeholder="වීඩියෝව හෝ ඡායාරූපය පිළිබඳ කෙටි විස්තරයක්..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeUploadModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium text-slate-300 transition">අවලංගු කරන්න</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition">
+                        පළ කරන්න & Link එක සාදන්න
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: TELEGRAM BOT INTEGRATION SETTINGS -->
+    <!-- ========================================== -->
+    <div id="bot-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl my-8">
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                    <i class="fa-brands fa-telegram text-cyan-400 text-xl"></i>
+                    <span>Telegram Bot සම්බන්ධ කිරීම (Bot Integration)</span>
+                </h3>
+                <button onclick="closeBotSettingsModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <!-- Default Bot Username Config -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <label class="block text-xs font-semibold text-slate-300">ඔබගේ Default Telegram Bot Username එක:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="bot-username-input" placeholder="MediaVaultLK_Bot" class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white font-mono focus:outline-none focus:border-cyan-500">
+                        <button onclick="saveBotSettings()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
+                            Save
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-400">
+                        අලුත් වීඩියෝවක් Upload කරන විට මෙම Bot Username එක ස්වයංක්‍රීයව ලින්ක් එකට එකතු වේ (උදා: <code class="text-cyan-400">https://t.me/YourBot?start=post_123</code>).
+                    </p>
+                </div>
+
+                <!-- How Telegram Bot Delivers the Video -->
+                <div class="space-y-2">
+                    <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-code text-blue-400"></i>
+                        <span>Telegram Bot එකට වීඩියෝ යවන ආකාරය (Python Bot Code)</span>
+                    </h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        පරිශීලකයා ඇඩ් 3 සම්පූර්ණ කර Telegram බොත්තම එබූ විට, ඔබගේ Bot වෙත <code class="text-amber-400">/start vid_101</code> ලෙස විධානයක් ලැබේ. පහත සරල Python කේතය භාවිතයෙන් Bot හරහා ස්වයංක්‍රීයව වීඩියෝව යැවිය හැක:
+                    </p>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs text-emerald-400 font-mono overflow-x-auto leading-relaxed"><code>import telebot
+
+BOT_TOKEN = "YOUR_BOTFATHER_TOKEN"
+bot = telebot.TeleBot(BOT_TOKEN)
+
+# වීඩියෝ ID සහ Telegram File ID ගබඩා කරන්න
+MEDIA_DB = {
+    "vid_101": "BAACAgUAAxkBAAIB...",
+    "photo_102": "AgACAgUAAxkBAAIC..."
+}
+
+@bot.message_handler(commands=['start'])
+def send_media(message):
+    args = message.text.split()
+    if len(args) > 1 and args[1] in MEDIA_DB:
+        media_id = args[1]
+        bot.send_message(message.chat.id, "✅ Ad verification සාර්ථකයි! ඔබගේ ගොනුව පහතින් ලබාගන්න:")
+        bot.send_video(message.chat.id, MEDIA_DB[media_id])
+    else:
+        bot.send_message(message.chat.id, "වෙබ් අඩවිය හරහා නිවැරදි ලින්ක් එකෙන් පිවිසෙන්න.")
+
+bot.polling()</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // ==========================================
+        // 1. STATE & INITIAL SAMPLE DATA
+        // ==========================================
+        const STORAGE_KEY = 'mediavault_posts_v1';
+        const BOT_SETTINGS_KEY = 'mediavault_bot_username';
+
+        const defaultPosts = [
+            {
+                id: 'post-101',
+                type: 'video',
+                title: 'කඳුකරයේ සුන්දර දුම්රිය ගමන (4K Scenic Train Ride)',
+                description: 'ඇල්ල සිට නුවරඑළිය දක්වා දුම්රිය ගමනේ සම්පූර්ණ HD වීඩියෝව Telegram හරහා නරඹන්න.',
+                thumbnail: 'https://images.unsplash.com/photo-1588598198321-9735fd52455b?auto=format&fit=crop&w=900&q=80',
+                telegramLink: 'https://t.me/MediaVaultLK_Bot?start=vid_101',
+                createdAt: '2026-11-27'
+            },
+            {
+                id: 'post-102',
+                type: 'photo',
+                title: 'සීගිරිය හිරු උදාව - Exclusive Wallpapers Pack (RAW)',
+                description: 'ඉහළ ගුණාත්මකභාවයෙන් යුත් (Ultra HD) ඡායාරූප එකතුව Telegram Bot වෙතින් ලබාගන්න.',
+                thumbnail: 'https://images.unsplash.com/photo-1586613835341-78c143aef52c?auto=format&fit=crop&w=900&q=80',
+                telegramLink: 'https://t.me/MediaVaultLK_Bot?start=photo_102',
+                createdAt: '2026-11-26'
+            },
+            {
+                id: 'post-103',
+                type: 'video',
+                title: 'Tech Review 2026: අලුත්ම Smartphone සංසන්දනය',
+                description: 'සම්පූර්ණ වීඩියෝ පටය සහ කැමරා සාම්පල Telegram හරහා ඩවුන්ලෝඩ් කරගන්න.',
+                thumbnail: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80',
+                telegramLink: 'https://t.me/MediaVaultLK_Bot?start=vid_103',
+                createdAt: '2026-11-25'
+            }
+        ];
+
+        const sampleAds = [
+            {
+                icon: 'fa-crown',
+                title: 'VIP High-Speed Cloud & VPN Offer',
+                desc: 'අධිවේගී අන්තර්ජාල පහසුකම් සහ ආරක්ෂිත Cloud Storage සේවාව අදම අත්විඳින්න!'
+            },
+            {
+                icon: 'fa-rocket',
+                title: 'Learn Web & Bot Development (Sinhala)',
+                desc: 'Telegram Bots සහ නවීන වෙබ් අඩවි නිර්මාණය මුල සිට සරලව ඉගෙන ගන්න.'
+            },
+            {
+                icon: 'fa-gift',
+                title: 'Daily Mega Data & Reload Bonuses',
+                desc: 'ඔබගේ ජංගම දුරකථනයට දිනපතා විශේෂ දත්ත පැකේජ දිනාගන්න අදම ලියාපදිංචි වන්න.'
+            }
+        ];
+
+        let posts = [];
+        let botUsername = 'MediaVaultLK_Bot';
+        let currentFilter = 'all';
+        let activePostId = null;
+        let uploadedBase64Thumb = null;
+
+        // Track ad completion per post in current session: { 'post-101': [false, false, false] }
+        const postUnlockProgress = {};
+        let activeAdStep = null;
+        let adTimerInterval = null;
+
+        // ==========================================
+        // 2. INITIALIZATION & STORAGE
+        // ==========================================
+        function initApp() {
+            // Load bot username
+            const savedBot = localStorage.getItem(BOT_SETTINGS_KEY);
+            if (savedBot) {
+                botUsername = savedBot;
+            }
+            document.getElementById('bot-username-input').value = botUsername;
+
+            // Load posts
+            const savedPosts = localStorage.getItem(STORAGE_KEY);
+            if (savedPosts) {
+                try {
+                    posts = JSON.parse(savedPosts);
+                } catch (e) {
+                    posts = [...defaultPosts];
+                }
+            } else {
+                posts = [...defaultPosts];
+                savePosts();
+            }
+
+            // Listen to URL hash changes (enables unique shareable links like #post-101)
+            window.addEventListener('hashchange', handleHashRouting);
+            handleHashRouting();
+        }
+
+        function savePosts() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+        }
+
+        function resetDemoData() {
+            posts = [...defaultPosts];
+            savePosts();
+            renderMediaGrid();
+            showToast('නියැදි දත්ත (Sample Data) නැවත සකසන ලදී!', 'info');
+        }
+
+        // ==========================================
+        // 3. ROUTING (UNIQUE SHAREABLE POST LINKS)
+        // ==========================================
+        function navigateTo(target) {
+            if (target === 'home') {
+                history.pushState("", document.title, window.location.pathname + window.location.search);
+                showHomeView();
+            } else {
+                window.location.hash = target;
+            }
+        }
+
+        function handleHashRouting() {
+            const hash = window.location.hash.replace('#', '').trim();
+            if (hash && hash !== 'home') {
+                const foundPost = posts.find(p => p.id === hash);
+                if (foundPost) {
+                    openSinglePostView(foundPost);
+                    return;
+                }
+            }
+            showHomeView();
+        }
+
+        function showHomeView() {
+            activePostId = null;
+            document.getElementById('view-post').classList.add('hidden');
+            document.getElementById('view-home').classList.remove('hidden');
+            renderMediaGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 4. MEDIA GRID RENDERING & SHARE LINK COPY
+        // ==========================================
+        function setFilter(filterType) {
+            currentFilter = filterType;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('text-slate-400');
+            });
+            const activeBtn = document.getElementById(`filter-${filterType}`);
+            activeBtn.classList.add('bg-blue-600', 'text-white');
+            activeBtn.classList.remove('text-slate-400');
+            renderMediaGrid();
+        }
+
+        function renderMediaGrid() {
+            const grid = document.getElementById('media-grid');
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+
+            const filtered = posts.filter(post => {
+                const matchesType = currentFilter === 'all' || post.type === currentFilter;
+                const matchesQuery = post.title.toLowerCase().includes(query) || post.description.toLowerCase().includes(query);
+                return matchesType && matchesQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-16 bg-slate-900/50 border border-slate-800 rounded-2xl">
+                        <i class="fa-regular fa-folder-open text-4xl text-slate-600 mb-3"></i>
+                        <p class="text-slate-400 text-sm">කිසිදු වීඩියෝවක් හෝ ඡායාරූපයක් හමු නොවීය.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(post => {
+                const isVideo = post.type === 'video';
+                const badgeClass = isVideo ? 'bg-blue-600 text-white' : 'bg-emerald-600 text-white';
+                const badgeIcon = isVideo ? 'fa-video' : 'fa-image';
+                const badgeLabel = isVideo ? 'VIDEO' : 'PHOTO';
+
+                return `
+                <article class="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg hover:shadow-blue-950/20 transition group">
+                    <div>
+                        <!-- Thumbnail -->
+                        <div onclick="navigateTo('${post.id}')" class="relative aspect-video bg-slate-950 overflow-hidden cursor-pointer">
+                            <img src="${post.thumbnail}" onerror="this.src='https://placehold.co/800x450/0f172a/38bdf8?text=MediaVault+Preview'" alt="${escapeHtml(post.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+                            
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wider ${badgeClass} flex items-center gap-1.5 shadow">
+                                <i class="fa-solid ${badgeIcon}"></i> ${badgeLabel}
+                            </span>
+
+                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-950/80 text-amber-400 border border-amber-500/30">
+                                <i class="fa-solid fa-lock mr-1"></i>3 Ads Gate
+                            </span>
+
+                            <!-- Play / View Overlay Icon -->
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                                <div class="w-12 h-12 rounded-full bg-blue-600/90 text-white flex items-center justify-center text-lg shadow-xl">
+                                    <i class="fa-solid ${isVideo ? 'fa-play ml-0.5' : 'fa-eye'}"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-4 space-y-2">
+                            <div class="flex items-center justify-between text-[11px] text-slate-500">
+                                <span><i class="fa-regular fa-calendar mr-1"></i>${post.createdAt}</span>
+                                <span class="font-mono text-slate-400">#${post.id}</span>
+                            </div>
+                            <h3 onclick="navigateTo('${post.id}')" class="font-bold text-base text-white group-hover:text-cyan-400 transition line-clamp-2 cursor-pointer">
+                                ${escapeHtml(post.title)}
+                            </h3>
+                            <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                                ${escapeHtml(post.description)}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer Buttons -->
+                    <div class="p-4 pt-0 flex items-center gap-2">
+                        <button onclick="navigateTo('${post.id}')" class="flex-grow py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-brands fa-telegram text-sm"></i>
+                            <span>නරඹන්න (Watch)</span>
+                        </button>
+                        <button onclick="copyShareLink('${post.id}')" title="Copy Unique Share Link" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-share-nodes"></i>
+                            <span>Link</span>
+                        </button>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        function copyShareLink(postId) {
+            const baseUrl = window.location.href.split('#')[0];
+            const shareUrl = `${baseUrl}#${postId}`;
+            
+            // Reliable clipboard copy inside iframes
+            const tempInput = document.createElement('input');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast(`Link කොපි විය: #${postId} (දැන් Share කළ හැක)`, 'success');
+        }
+
+        // ==========================================
+        // 5. SINGLE POST VIEW & 3-STEP AD UNLOCK ENGINE
+        // ==========================================
+        function openSinglePostView(post) {
+            activePostId = post.id;
+            if (!postUnlockProgress[post.id]) {
+                postUnlockProgress[post.id] = [false, false, false];
+            }
+
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-post').classList.remove('hidden');
+
+            // Populate Post Metadata
+            document.getElementById('post-thumbnail').src = post.thumbnail;
+            document.getElementById('post-title').textContent = post.title;
+            document.getElementById('post-description').textContent = post.description;
+            document.getElementById('post-date').innerHTML = `<i class="fa-regular fa-clock mr-1"></i> ${post.createdAt}`;
+            document.getElementById('post-id-display').textContent = `#${post.id}`;
+
+            const typeBadge = document.getElementById('post-type-badge');
+            if (post.type === 'video') {
+                typeBadge.className = 'absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-600 text-white shadow-lg flex items-center gap-1.5';
+                typeBadge.innerHTML = '<i class="fa-solid fa-video"></i><span>VIDEO</span>';
+            } else {
+                typeBadge.className = 'absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-600 text-white shadow-lg flex items-center gap-1.5';
+                typeBadge.innerHTML = '<i class="fa-solid fa-image"></i><span>PHOTO</span>';
+            }
+
+            document.getElementById('post-copy-link-btn').onclick = () => copyShareLink(post.id);
+
+            updateUnlockButtonsUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateUnlockButtonsUI() {
+            if (!activePostId) return;
+            const post = posts.find(p => p.id === activePostId);
+            const progress = postUnlockProgress[activePostId] || [false, false, false];
+            const completedCount = progress.filter(Boolean).length;
+
+            document.getElementById('steps-progress-text').textContent = `${completedCount} / 3 Completed`;
+
+            // Configure each of the 3 buttons
+            for (let step = 1; step <= 3; step++) {
+                const idx = step - 1;
+                const btn = document.getElementById(`ad-btn-${step}`);
+                const icon = document.getElementById(`ad-icon-${step}`);
+                const sub = document.getElementById(`ad-sub-${step}`);
+                const badge = document.getElementById(`ad-badge-${step}`);
+
+                const isCompleted = progress[idx];
+                const isUnlocked = step === 1 || progress[idx - 1];
+
+                if (isCompleted) {
+                    // Completed state (Green)
+                    btn.disabled = true;
+                    btn.className = 'w-full p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 flex items-center justify-between gap-3 text-left cursor-default';
+                    icon.className = 'w-10 h-10 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center font-bold text-base shrink-0';
+                    icon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                    sub.textContent = 'තත්පර 10ක වෙළඳ දැන්වීම සාර්ථකව නරඹා අවසන්!';
+                    sub.className = 'text-xs text-emerald-400';
+                    badge.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-400 shrink-0';
+                    badge.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Done';
+                } else if (isUnlocked) {
+                    // Ready to click state (Blue/Active)
+                    btn.disabled = false;
+                    btn.className = 'w-full p-4 rounded-xl border border-blue-500/60 bg-blue-600/15 hover:bg-blue-600/25 flex items-center justify-between gap-3 text-left cursor-pointer shadow-md shadow-blue-950/30 transition';
+                    icon.className = 'w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-base shrink-0';
+                    icon.textContent = step;
+                    sub.textContent = 'තත්පර 10ක දැන්වීම නැරඹීමට දැන් ක්ලික් කරන්න';
+                    sub.className = 'text-xs text-cyan-300';
+                    badge.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shrink-0 animate-pulse';
+                    badge.innerHTML = '<i class="fa-solid fa-play mr-1"></i>Watch 10s';
+                } else {
+                    // Locked state (Disabled)
+                    btn.disabled = true;
+                    btn.className = 'w-full p-4 rounded-xl border border-slate-800 bg-slate-900/60 opacity-60 flex items-center justify-between gap-3 text-left cursor-not-allowed';
+                    icon.className = 'w-10 h-10 rounded-lg bg-slate-800 text-slate-500 flex items-center justify-center font-bold text-base shrink-0';
+                    icon.textContent = step;
+                    sub.textContent = `පියවර ${step - 1} අවසන් වූ පසු මෙය විවෘත වේ`;
+                    sub.className = 'text-xs text-slate-500';
+                    badge.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-500 shrink-0';
+                    badge.innerHTML = '<i class="fa-solid fa-lock mr-1"></i>Locked';
+                }
+            }
+
+            // Configure Final Telegram Button & Top Lock Status
+            const tgBtn = document.getElementById('final-telegram-btn');
+            const tgText = document.getElementById('final-telegram-text');
+            const lockIcon = document.getElementById('post-lock-icon');
+            const lockStatus = document.getElementById('post-lock-status');
+
+            if (completedCount === 3) {
+                tgBtn.href = post.telegramLink;
+                tgBtn.className = 'w-full py-4 px-6 rounded-xl font-bold text-base flex items-center justify-center gap-3 transition bg-[#0088cc] hover:bg-[#0077b5] text-white shadow-xl telegram-glow cursor-pointer';
+                tgText.textContent = 'Telegram හරහා දැන් නරඹන්න (Open Telegram Bot)';
+                
+                lockIcon.className = 'w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-400 text-2xl shadow-xl mb-2';
+                lockIcon.innerHTML = '<i class="fa-solid fa-lock-open"></i>';
+                lockStatus.textContent = '✅ Unlocked! පහත Telegram බොත්තම ඔබා නරඹන්න';
+            } else {
+                tgBtn.href = 'javascript:void(0)';
+                tgBtn.className = 'w-full py-4 px-6 rounded-xl font-bold text-base flex items-center justify-center gap-3 transition pointer-events-none bg-slate-800 text-slate-500 border border-slate-700';
+                tgText.textContent = `Telegram හරහා නරඹන්න (Locked - තව පියවර ${3 - completedCount}ක් ඉතිරියි)`;
+
+                lockIcon.className = 'w-16 h-16 rounded-full bg-slate-900/90 border-2 border-cyan-400 flex items-center justify-center text-cyan-400 text-2xl shadow-xl mb-2';
+                lockIcon.innerHTML = '<i class="fa-solid fa-lock"></i>';
+                lockStatus.textContent = 'Telegram හරහා නැරඹීමට පහත පියවර 3 සම්පූර්ණ කරන්න';
+            }
+        }
+
+        // ==========================================
+        // 6. 10-SECOND AD COUNTDOWN LOGIC
+        // ==========================================
+        function startAdStep(stepNumber) {
+            if (!activePostId) return;
+            activeAdStep = stepNumber;
+
+            // Populate Sample Ad Creative
+            const adInfo = sampleAds[(stepNumber - 1) % sampleAds.length];
+            document.getElementById('ad-modal-step-label').textContent = `Ad Step ${stepNumber} of 3`;
+            document.getElementById('ad-creative-icon').className = `fa-solid ${adInfo.icon}`;
+            document.getElementById('ad-creative-title').textContent = adInfo.title;
+            document.getElementById('ad-creative-desc').textContent = adInfo.desc;
+
+            // Reset Countdown UI
+            let secondsRemaining = 10;
+            const secondsSpan = document.getElementById('ad-seconds-left');
+            const progressBar = document.getElementById('ad-progress-bar');
+            const completeBtn = document.getElementById('ad-complete-btn');
+            const statusHint = document.getElementById('ad-status-hint');
+
+            secondsSpan.textContent = secondsRemaining;
+            progressBar.style.width = '0%';
+            completeBtn.disabled = true;
+            completeBtn.className = 'w-full py-3 rounded-xl font-bold text-sm bg-slate-800 text-slate-500 cursor-not-allowed transition';
+            completeBtn.textContent = `තත්පර ${secondsRemaining} ක් රැඳී සිටින්න...`;
+            statusHint.textContent = 'දැන්වීම අවසන් වන තෙක් කරුණාකර රැඳී සිටින්න.';
+
+            // Show Modal
+            document.getElementById('ad-modal').classList.remove('hidden');
+
+            if (adTimerInterval) clearInterval(adTimerInterval);
+
+            const totalMs = 10000;
+            const tickMs = 100;
+            let elapsedMs = 0;
+
+            adTimerInterval = setInterval(() => {
+                elapsedMs += tickMs;
+                const pct = Math.min(100, (elapsedMs / totalMs) * 100);
+                progressBar.style.width = `${pct}%`;
+
+                const newSec = Math.max(0, Math.ceil((totalMs - elapsedMs) / 1000));
+                secondsSpan.textContent = newSec;
+
+                if (elapsedMs < totalMs) {
+                    completeBtn.textContent = `තත්පර ${newSec} ක් රැඳී සිටින්න...`;
+                } else {
+                    clearInterval(adTimerInterval);
+                    completeBtn.disabled = false;
+                    completeBtn.className = 'w-full py-3 rounded-xl font-bold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer shadow-lg shadow-emerald-500/25 transition';
+                    completeBtn.innerHTML = `<i class="fa-solid fa-check-circle mr-1.5"></i> ඇඩ් එක අවසන්! ඉදිරියට යන්න (Continue)`;
+                    statusHint.textContent = 'ඔබට දැන් ඊළඟ පියවර වෙත යා හැක.';
+                }
+            }, tickMs);
+        }
+
+        function finishAdStep() {
+            if (!activePostId || !activeAdStep) return;
+            postUnlockProgress[activePostId][activeAdStep - 1] = true;
+            document.getElementById('ad-modal').classList.add('hidden');
+            updateUnlockButtonsUI();
+
+            if (activeAdStep < 3) {
+                showToast(`පියවර ${activeAdStep} සම්පූර්ණයි! දැන් පියවර ${activeAdStep + 1} ක්ලික් කරන්න.`, 'success');
+            } else {
+                showToast('සියලුම ඇඩ් 3 සම්පූර්ණයි! දැන් Telegram බොත්තම ඔබන්න.', 'success');
+            }
+            activeAdStep = null;
+        }
+
+        // ==========================================
+        // 7. UPLOAD MODAL & NEW POST CREATION
+        // ==========================================
+        function openUploadModal() {
+            uploadedBase64Thumb = null;
+            document.getElementById('upload-form').reset();
+            // Pre-fill default bot link template
+            const randomCode = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('upload-tg-link').value = `https://t.me/${botUsername}?start=media_${randomCode}`;
+            document.getElementById('upload-modal').classList.remove('hidden');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('upload-modal').classList.add('hidden');
+        }
+
+        function handleFilePreview(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedBase64Thumb = e.target.result;
+                showToast('පින්තූරය තෝරාගන්නා ලදී!', 'info');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleUploadSubmit(event) {
+            event.preventDefault();
+
+            const mediaType = document.querySelector('input[name="mediaType"]:checked').value;
+            const title = document.getElementById('upload-title').value.trim();
+            const thumbUrl = document.getElementById('upload-thumb-url').value.trim();
+            const tgLink = document.getElementById('upload-tg-link').value.trim();
+            const desc = document.getElementById('upload-desc').value.trim() || 'Telegram Bot හරහා මෙම ගොනුව නරඹන්න / ඩවුන්ලෝඩ් කරගන්න.';
+
+            const finalThumbnail = uploadedBase64Thumb || thumbUrl || (
+                mediaType === 'video'
+                    ? 'https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=900&q=80'
+                    : 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=80'
+            );
+
+            const newId = 'post-' + Date.now().toString().slice(-5);
+            const today = new Date().toISOString().split('T')[0];
+
+            const newPost = {
+                id: newId,
+                type: mediaType,
+                title: title,
+                description: desc,
+                thumbnail: finalThumbnail,
+                telegramLink: tgLink.startsWith('http') ? tgLink : `https://${tgLink}`,
+                createdAt: today
+            };
+
+            posts.unshift(newPost);
+            savePosts();
+            closeUploadModal();
+            copyShareLink(newId);
+            navigateTo(newId);
+        }
+
+        // ==========================================
+        // 8. TELEGRAM BOT SETTINGS MODAL
+        // ==========================================
+        function openBotSettingsModal() {
+            document.getElementById('bot-username-input').value = botUsername;
+            document.getElementById('bot-modal').classList.remove('hidden');
+        }
+
+        function closeBotSettingsModal() {
+            document.getElementById('bot-modal').classList.add('hidden');
+        }
+
+        function saveBotSettings() {
+            const rawVal = document.getElementById('bot-username-input').value.trim().replace('@', '');
+            if (!rawVal) {
+                showToast('කරුණාකර වලංගු Bot Username එකක් ඇතුළත් කරන්න.', 'error');
+                return;
+            }
+            botUsername = rawVal;
+            localStorage.setItem(BOT_SETTINGS_KEY, botUsername);
+            closeBotSettingsModal();
+            showToast(`Telegram Bot (@${botUsername}) සාර්ථකව සුරකින ලදී!`, 'success');
+        }
+
+        // ==========================================
+        // 9. UTILITIES (TOASTS & ESCAPING)
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-200'
+            };
+
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                info: 'fa-circle-info text-cyan-400'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type]}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-base"></i><span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Start App
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
